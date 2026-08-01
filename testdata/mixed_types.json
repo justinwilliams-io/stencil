@@ -1,0 +1,5 @@
+[
+  {"id": 1, "value": 42},
+  {"id": 2, "value": "forty-two"},
+  {"id": 3, "value": null, "label": "optional-ish"}
+]

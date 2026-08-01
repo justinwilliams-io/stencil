@@ -1,0 +1,8 @@
+{
+  "id": 2,
+  "name": "Grace Hopper",
+  "profile": {
+    "bio": "Admiral",
+    "active": false
+  }
+}
