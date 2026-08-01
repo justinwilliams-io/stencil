@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/justinwilliams-io/stencil/internal/generate/golang"
 	"github.com/justinwilliams-io/stencil/internal/generate/typescript"
 	"github.com/justinwilliams-io/stencil/internal/schema"
 )
@@ -30,18 +31,30 @@ func (a tsAdapter) Generate(s *schema.Schema, _ Options) (string, error) {
 	return a.Generator.Generate(s)
 }
 
+type goAdapter struct {
+	golang.Generator
+}
+
+func (a goAdapter) Generate(s *schema.Schema, opts Options) (string, error) {
+	return a.Generator.Generate(s, golang.Options{Package: opts.Package})
+}
+
 // Registry of built-in generators.
 var registry = map[string]Generator{
 	"ts":         tsAdapter{},
 	"typescript": tsAdapter{},
+	"go":         goAdapter{},
+	"golang":     goAdapter{},
 }
+
+var supportedLangs = "ts, go"
 
 // Get returns a generator by language key.
 func Get(lang string) (Generator, error) {
 	key := strings.ToLower(strings.TrimSpace(lang))
 	g, ok := registry[key]
 	if !ok {
-		return nil, fmt.Errorf("unsupported language %q (supported: ts)", lang)
+		return nil, fmt.Errorf("unsupported language %q (supported: %s)", lang, supportedLangs)
 	}
 	return g, nil
 }
@@ -62,8 +75,11 @@ func ParseLangs(s string) ([]string, error) {
 		if _, err := Get(p); err != nil {
 			return nil, err
 		}
-		if p == "typescript" {
+		switch p {
+		case "typescript":
 			p = "ts"
+		case "golang":
+			p = "go"
 		}
 		if seen[p] {
 			continue

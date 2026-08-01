@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      - name: Version from tag
+        id: ver
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          LDFLAGS="-X github.com/justinwilliams-io/stencil/internal/version.Version=${VERSION}"
+          LDFLAGS="$LDFLAGS -X github.com/justinwilliams-io/stencil/internal/version.Commit=$(git rev-parse --short HEAD)"
+          LDFLAGS="$LDFLAGS -X github.com/justinwilliams-io/stencil/internal/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          mkdir -p dist
+          GOOS=linux   GOARCH=amd64 go build -ldflags "$LDFLAGS" -o dist/stencil_linux_amd64   ./cmd/stencil
+          GOOS=linux   GOARCH=arm64 go build -ldflags "$LDFLAGS" -o dist/stencil_linux_arm64   ./cmd/stencil
+          GOOS=darwin  GOARCH=amd64 go build -ldflags "$LDFLAGS" -o dist/stencil_darwin_amd64  ./cmd/stencil
+          GOOS=darwin  GOARCH=arm64 go build -ldflags "$LDFLAGS" -o dist/stencil_darwin_arm64  ./cmd/stencil
+          GOOS=windows GOARCH=amd64 go build -ldflags "$LDFLAGS" -o dist/stencil_windows_amd64.exe ./cmd/stencil
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > checksums.txt
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*

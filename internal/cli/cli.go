@@ -12,6 +12,7 @@ import (
 	"github.com/justinwilliams-io/stencil/internal/generate"
 	"github.com/justinwilliams-io/stencil/internal/infer"
 	"github.com/justinwilliams-io/stencil/internal/util"
+	"github.com/justinwilliams-io/stencil/internal/version"
 )
 
 var (
@@ -30,19 +31,30 @@ func Execute() error {
 		Use:           "stencil [flags] [files...]",
 		Short:         "Generate idiomatic types from JSON samples",
 		Long:          `stencil infers a schema from one or more JSON samples and generates types for target languages.`,
+		Version:       version.Short(),
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		Args:          cobra.ArbitraryArgs,
 		RunE:          run,
 	}
+	root.SetVersionTemplate("{{.Version}}\n")
 
-	root.Flags().StringVarP(&flagLang, "lang", "l", "ts", "target languages (comma-separated): ts")
+	root.Flags().StringVarP(&flagLang, "lang", "l", "ts", "target languages (comma-separated): ts, go")
 	root.Flags().StringVarP(&flagName, "name", "n", "Root", "root type name")
 	root.Flags().StringVarP(&flagOut, "out", "o", "", "output file or directory (default: stdout)")
 	root.Flags().BoolVar(&flagStdin, "stdin", false, "read JSON from stdin")
 	root.Flags().StringVar(&flagNullable, "nullable", "union", "null handling: union|optional|strict")
-	root.Flags().StringVar(&flagPackage, "package", "", "package/module name for the target language")
+	root.Flags().StringVar(&flagPackage, "package", "", "package name for Go output (default: types)")
 	root.Flags().BoolVar(&flagJustTypes, "just-types", true, "only generate types (no serializers)")
+
+	root.AddCommand(&cobra.Command{
+		Use:   "version",
+		Short: "Print version information",
+		Args:  cobra.NoArgs,
+		Run: func(cmd *cobra.Command, _ []string) {
+			fmt.Fprintln(cmd.OutOrStdout(), version.String())
+		},
+	})
 
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
@@ -111,7 +123,11 @@ func run(cmd *cobra.Command, args []string) error {
 	if flagOut == "" {
 		for i, r := range results {
 			if i > 0 {
-				fmt.Fprintf(cmd.OutOrStdout(), "\n// --- %s ---\n\n", r.lang)
+				sep := "//"
+				if r.lang == "go" {
+					sep = "//"
+				}
+				fmt.Fprintf(cmd.OutOrStdout(), "\n%s --- %s ---\n\n", sep, r.lang)
 			}
 			fmt.Fprint(cmd.OutOrStdout(), r.code)
 		}
@@ -194,6 +210,10 @@ func writeOutputs(out, rootName string, results []genResult) error {
 		filename := util.PascalCase(name) + r.ext
 		if len(results) > 1 {
 			filename = util.PascalCase(name) + "." + r.lang + r.ext
+		}
+		// Go files conventionally lowercase.
+		if r.lang == "go" && len(results) == 1 {
+			filename = strings.ToLower(util.PascalCase(name)) + r.ext
 		}
 		path := filepath.Join(out, filename)
 		if err := os.WriteFile(path, []byte(r.code), 0o644); err != nil {
