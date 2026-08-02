@@ -46,6 +46,7 @@ jobs:
         run: |
           echo '{"id":1,"name":"a"}' | ./stencil --stdin -l cs -n User --package MyApp.Models | grep -q 'class User'
 
-      - name: Smoke interactive help path
+      - name: Smoke batch / help
         run: |
-          ./stencil -h | grep -q interactive
+          ./stencil -y -n User testdata/user.json | grep -q 'export interface User'
+          ./stencil -h | grep -q 'sample.json'

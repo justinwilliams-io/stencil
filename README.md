@@ -26,27 +26,50 @@ go build -o stencil ./cmd/stencil
 
 ## Usage
 
-### Interactive
+### Interactive (default in a terminal)
 
-If you are not sure about flags yet, run with no args in a terminal (or pass `-i`):
+Pass the sample JSON path. stencil infers the shape, asks for a type name, prints the code, then asks whether to write a file.
 
 ```bash
-stencil
-# or
-stencil -i
-stencil -i testdata/user.json
+stencil testdata/user.json
 ```
 
-You will be prompted for input (file or paste), root name, language(s), null handling, package/namespace, and output path.
+```
+Inferred shape:
+User
+  email: string
+  id: int
+  name: string
+  profile: Profile
+  tags: array<string>
 
-### Flags / scripting
+Profile
+  active: bool
+  bio: string
+
+Type name [User]:
+# ... generated code on stdout ...
+Write to a file? [Y/n]:
+Output path [User.ts]:
+```
+
+Language defaults to TypeScript. Override with `-l` if you already know:
+
+```bash
+stencil -l py testdata/user.json
+stencil -l go,cs --package models testdata/user.json
+```
+
+Use `-y` / `--yes` to skip prompts (CI/scripts).
+
+### Scripting
 
 ```bash
 # version
 stencil version
 stencil -v
 
-# stdin → stdout (TypeScript by default)
+# stdin → stdout (no TTY → no prompts)
 echo '{"id":1,"name":"a"}' | stencil --stdin -n User
 
 # Go structs
@@ -61,14 +84,14 @@ echo '{"id":1,"name":"a"}' | stencil --stdin -l java -n User --package com.examp
 # C# (System.Text.Json)
 echo '{"id":1,"name":"a"}' | stencil --stdin -l cs -n User --package MyApp.Models
 
-# files (merged as samples)
-stencil -n User testdata/user.json testdata/user_partial.json
+# files (merged as samples), non-interactive
+stencil -y -n User testdata/user.json testdata/user_partial.json
 
 # several languages into a directory
-stencil -n User -l ts,go,py,java,cs -o ./gen --package models testdata/user.json
+stencil -y -n User -l ts,go,py,java,cs -o ./gen --package models testdata/user.json
 
 # array of objects = multiple samples
-stencil -n Item testdata/mixed_types.json
+stencil -y -n Item testdata/mixed_types.json
 ```
 
 ### Flags
@@ -76,13 +99,13 @@ stencil -n Item testdata/mixed_types.json
 | Flag | Default | Description |
 |------|---------|-------------|
 | `-l, --lang` | `ts` | Target languages (comma-separated): `ts`, `go`, `py`, `java`, `cs` |
-| `-n, --name` | `Root` (or filename) | Root type name |
-| `-o, --out` | _(stdout)_ | Output file or directory |
+| `-n, --name` | _(filename or prompt)_ | Root type name |
+| `-o, --out` | _(stdout or prompt)_ | Output file or directory |
 | `--stdin` | `false` | Read JSON from stdin |
 | `--nullable` | `union` | `union` \| `optional` \| `strict` |
 | `--package` | language default | Go package, Java package, or C# namespace |
 | `--just-types` | `true` | Types only (no serializers) |
-| `-i, --interactive` | `false` | Prompt for options interactively |
+| `-y, --yes` | `false` | Non-interactive; never prompt |
 | `-v, --version` | | Print version |
 
 Language aliases: `typescript`→`ts`, `golang`→`go`, `python`→`py`, `csharp`/`c#`→`cs`.
