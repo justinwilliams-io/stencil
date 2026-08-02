@@ -43,6 +43,30 @@ func CamelCase(s string) string {
 	return string(runes)
 }
 
+// SnakeCase converts a JSON-ish identifier to snake_case.
+func SnakeCase(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return "root"
+	}
+	parts := splitIdent(s)
+	var out []string
+	for _, p := range parts {
+		if p == "" {
+			continue
+		}
+		out = append(out, strings.ToLower(p))
+	}
+	if len(out) == 0 {
+		return "root"
+	}
+	joined := strings.Join(out, "_")
+	if unicode.IsDigit(rune(joined[0])) {
+		return "n_" + joined
+	}
+	return joined
+}
+
 // IsValidIdent reports whether s is a safe identifier for TS/Go-like languages.
 func IsValidIdent(s string) bool {
 	if s == "" {

@@ -26,3 +26,18 @@ func TestUniqueName(t *testing.T) {
 		t.Fatalf("got %q %q", a, b)
 	}
 }
+
+func TestSnakeCase(t *testing.T) {
+	cases := map[string]string{
+		"userId":    "user_id",
+		"UserName":  "user_name",
+		"already_ok": "already_ok",
+		"":          "root",
+		"123abc":    "n_123abc",
+	}
+	for in, want := range cases {
+		if got := SnakeCase(in); got != want {
+			t.Errorf("SnakeCase(%q)=%q want %q", in, got, want)
+		}
+	}
+}

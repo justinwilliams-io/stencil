@@ -6,7 +6,7 @@ import "fmt"
 //
 //	-X github.com/justinwilliams-io/stencil/internal/version.Version=0.1.0
 var (
-	Version = "0.2.0"
+	Version = "0.3.0"
 	Commit  = "none"
 	Date    = "unknown"
 )

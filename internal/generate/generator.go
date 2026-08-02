@@ -4,7 +4,10 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/justinwilliams-io/stencil/internal/generate/csharp"
 	"github.com/justinwilliams-io/stencil/internal/generate/golang"
+	"github.com/justinwilliams-io/stencil/internal/generate/java"
+	"github.com/justinwilliams-io/stencil/internal/generate/python"
 	"github.com/justinwilliams-io/stencil/internal/generate/typescript"
 	"github.com/justinwilliams-io/stencil/internal/schema"
 )
@@ -39,15 +42,54 @@ func (a goAdapter) Generate(s *schema.Schema, opts Options) (string, error) {
 	return a.Generator.Generate(s, golang.Options{Package: opts.Package})
 }
 
+type pyAdapter struct {
+	python.Generator
+}
+
+func (a pyAdapter) Generate(s *schema.Schema, opts Options) (string, error) {
+	return a.Generator.Generate(s, python.Options{Package: opts.Package})
+}
+
+type javaAdapter struct {
+	java.Generator
+}
+
+func (a javaAdapter) Generate(s *schema.Schema, opts Options) (string, error) {
+	return a.Generator.Generate(s, java.Options{Package: opts.Package})
+}
+
+type csAdapter struct {
+	csharp.Generator
+}
+
+func (a csAdapter) Generate(s *schema.Schema, opts Options) (string, error) {
+	return a.Generator.Generate(s, csharp.Options{Package: opts.Package})
+}
+
 // Registry of built-in generators.
 var registry = map[string]Generator{
 	"ts":         tsAdapter{},
 	"typescript": tsAdapter{},
 	"go":         goAdapter{},
 	"golang":     goAdapter{},
+	"py":         pyAdapter{},
+	"python":     pyAdapter{},
+	"java":       javaAdapter{},
+	"cs":         csAdapter{},
+	"csharp":     csAdapter{},
+	"c#":         csAdapter{},
 }
 
-var supportedLangs = "ts, go"
+var supportedLangs = "ts, go, py, java, cs"
+
+// Canonical maps aliases to the short language key used in filenames/separators.
+var canonical = map[string]string{
+	"typescript": "ts",
+	"golang":     "go",
+	"python":     "py",
+	"csharp":     "cs",
+	"c#":         "cs",
+}
 
 // Get returns a generator by language key.
 func Get(lang string) (Generator, error) {
@@ -75,11 +117,8 @@ func ParseLangs(s string) ([]string, error) {
 		if _, err := Get(p); err != nil {
 			return nil, err
 		}
-		switch p {
-		case "typescript":
-			p = "ts"
-		case "golang":
-			p = "go"
+		if c, ok := canonical[p]; ok {
+			p = c
 		}
 		if seen[p] {
 			continue
@@ -91,6 +130,11 @@ func ParseLangs(s string) ([]string, error) {
 		return []string{"ts"}, nil
 	}
 	return out, nil
+}
+
+// SupportedLangs returns the human-readable supported language list.
+func SupportedLangs() string {
+	return supportedLangs
 }
 
 // Run generates code for one language.
