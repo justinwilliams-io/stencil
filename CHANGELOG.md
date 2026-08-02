@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-08-02
+
 ### Added
 
 - Python dataclass generator (`-l py` / `-l python`)
@@ -21,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Supported languages: TypeScript, Go, Python, Java, C#
 - Multi-language directory output uses idiomatic filenames per target (e.g. `user.go`, `user.py`, `User.java`)
-- Interactive mode no longer walks every flag; language/package/nullable stay optional flags with defaults
+- Interactive mode prompts only for type name and file write; language/package/nullable stay optional flags with defaults
 
 ## [0.2.0] - 2026-07-31
 
@@ -48,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - stdin / file inputs and optional `-o` output
 - MIT license
 
-[Unreleased]: https://github.com/justinwilliams-io/stencil/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/justinwilliams-io/stencil/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/justinwilliams-io/stencil/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/justinwilliams-io/stencil/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/justinwilliams-io/stencil/releases/tag/v0.1.0
