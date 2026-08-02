@@ -33,3 +33,19 @@ jobs:
       - name: Smoke Go
         run: |
           echo '{"id":1,"name":"a"}' | ./stencil --stdin -l go -n User --package models | grep -q 'type User struct'
+
+      - name: Smoke Python
+        run: |
+          echo '{"id":1,"name":"a"}' | ./stencil --stdin -l py -n User | grep -q 'class User'
+
+      - name: Smoke Java
+        run: |
+          echo '{"id":1,"name":"a"}' | ./stencil --stdin -l java -n User --package com.example | grep -q 'public class User'
+
+      - name: Smoke C#
+        run: |
+          echo '{"id":1,"name":"a"}' | ./stencil --stdin -l cs -n User --package MyApp.Models | grep -q 'class User'
+
+      - name: Smoke interactive help path
+        run: |
+          ./stencil -h | grep -q interactive
